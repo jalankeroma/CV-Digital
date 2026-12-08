@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin testimoni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3EBDD;color:#2A241C;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:700;font-size:26px;margin:0 0 4px}
+.sub{color:#6B5E4B;margin:0 0 22px}
+.card{background:#FFFDF8;border-radius:8px;box-shadow:0 10px 24px rgba(90,60,30,.12),0 1px 3px rgba(90,60,30,.12);padding:18px;margin-bottom:18px}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;letter-spacing:.06em;color:#4A3F2E;margin:0 0 8px;display:block}
+input[type=text],input[type=password]{width:100%;min-height:44px;padding:0 12px;border:1.5px solid #2A241C;border-radius:8px;background:#fff;font:inherit;color:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>input{flex:1 1 220px}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid #2A241C;background:#2A241C;color:#F3EBDD;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:transparent;color:#2A241C}
+button.ok{background:#2E6B4A;border-color:#2E6B4A}
+button.no{background:transparent;color:#8A2A1C;border-color:#8A2A1C}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #2F76D6;outline-offset:2px}
+.msg{min-height:20px;margin-top:8px;font-size:14px;color:#8A2A1C}
+.link{margin-top:12px;padding:12px;background:#F8F3E6;border-radius:6px;word-break:break-all;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.item{padding:14px 0;border-top:1px solid #E6DCC4}
+.item:first-child{border-top:0}
+.head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;justify-content:space-between}
+.nm{font-weight:600;font-size:16px}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#E6DCC4}
+.b-pending{background:#F2D68A}.b-approved{background:#BFDDBE}.b-rejected,.b-revoked{background:#E7C2BC}
+.quote{margin:10px 0 0;padding:12px 14px;background:#F8F3E6;border-radius:6px;white-space:pre-wrap}
+.who{font-size:13.5px;color:#6B5E4B;margin-top:6px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.empty{color:#6B5E4B}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Admin testimoni</h1>
+  <p class="sub">Halaman privat. Hanya Anda yang memegang kuncinya.</p>
+
+  <div class="card" id="login">
+    <label class="lab" for="key">KUNCI ADMIN</label>
+    <div class="row"><input type="password" id="key" autocomplete="current-password" placeholder="Kunci dari variabel ADMIN_KEY"><button id="masuk" type="button">Masuk</button></div>
+    <div class="msg" id="loginMsg" role="status"></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="card">
+      <label class="lab" for="label">BUAT UNDANGAN BARU</label>
+      <div class="row"><input type="text" id="label" maxlength="80" placeholder="Nama sapaan, misal: Pak Budi"><input type="text" id="catatan" maxlength="80" placeholder="Catatan pribadi (opsional)"></div>
+      <div class="row" style="margin-top:10px"><button id="buat" type="button">Buat link</button></div>
+      <div class="msg" id="buatMsg" role="status"></div>
+      <div id="hasil" hidden>
+        <div class="link" id="hasilLink"></div>
+        <div class="acts"><button class="sec" id="salinLink" type="button">Salin link</button><button class="sec" id="salinPesan" type="button">Salin pesan undangan</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="lab">DAFTAR UNDANGAN</span>
+      <div id="daftar"></div>
+    </div>
+    <p><button class="sec" id="keluar" type="button">Keluar</button></p>
+  </div>
+</div>
+
+<script>
+(function(){
+var K='';try{K=sessionStorage.getItem('ak')||''}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function api(body){return fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,s:r.status,j:j}})})}
+function linkFor(k){return location.origin+'/?u='+k}
+function pesan(label,k){return 'Halo '+label+', saya sedang menyiapkan portofolio online dan ingin sekali ada kata-kata dari orang yang pernah bekerja bersama saya. Boleh minta waktu 2 sampai 3 menit untuk menulis testimoni singkat (maksimal 500 karakter)? Link ini khusus untuk Anda: '+linkFor(k)+'\n\nSambil di sana, silakan juga lihat portofolionya. Terima kasih banyak!\n\nAndrew'}
+function copy(t,btn){var o=btn.textContent;try{navigator.clipboard.writeText(t)}catch(e){}btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1500)}
+var STAT={open:['Menunggu diisi',''],used:['Terkirim','pending'],revoked:['Dicabut','revoked']};
+function badge(it){var t=it.tes;if(t){var m={pending:['Menunggu persetujuan','pending'],approved:['Tayang','approved'],rejected:['Ditolak','rejected']}[t.status]||['','']; return m}return STAT[it.status]||['','']}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function draw(items){var d=$('daftar');d.innerHTML='';if(!items.length){d.appendChild(mk('div','empty','Belum ada undangan. Buat yang pertama di atas.'));return}
+items.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);
+var nw=mk('span','');nw.appendChild(mk('span','nm',it.label));if(it.catatan)nw.appendChild(mk('span','who','  ·  '+it.catatan));h.appendChild(nw);h.appendChild(mk('span','badge b-'+b[1],b[0]));row.appendChild(h);
+if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan));row.appendChild(mk('div','quote',it.tes.isi));
+var a=mk('div','acts');var s=mk('button','ok','Setujui'),n=mk('button','no','Tolak');
+s.disabled=it.tes.status==='approved';n.disabled=it.tes.status==='rejected';
+s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',it.kode)};a.appendChild(s);a.appendChild(n);row.appendChild(a)}
+else if(it.status==='open'){var a2=mk('div','acts');var c=mk('button','sec','Salin link'),p=mk('button','sec','Salin pesan'),x=mk('button','no','Cabut');
+c.onclick=function(){copy(linkFor(it.kode),c)};p.onclick=function(){copy(pesan(it.label,it.kode),p)};x.onclick=function(){if(confirm('Cabut undangan untuk '+it.label+'?'))aksi('cabut',it.kode)};
+a2.appendChild(c);a2.appendChild(p);a2.appendChild(x);row.appendChild(a2)}
+d.appendChild(row)})}
+function muat(){return api({aksi:'list'}).then(function(r){if(r.ok){draw(r.j.items||[])}else{$('daftar').textContent=(r.j&&r.j.error)||'Gagal memuat.'}})}
+function aksi(a,k){api({aksi:a,kode:k}).then(function(r){if(!r.ok)alert((r.j&&r.j.error)||'Gagal.');muat()})}
+function masuk(){var v=$('key').value.trim()||K;if(!v)return;K=v;$('loginMsg').textContent='';
+api({aksi:'list'}).then(function(r){if(r.ok){try{sessionStorage.setItem('ak',K)}catch(e){}$('login').hidden=true;$('app').hidden=false;draw(r.j.items||[])}
+else{K='';try{sessionStorage.removeItem('ak')}catch(e){}$('loginMsg').textContent=(r.j&&r.j.error)||'Gagal masuk.'}}).catch(function(){$('loginMsg').textContent='Gagal terhubung.'})}
+$('masuk').onclick=masuk;$('key').addEventListener('keydown',function(e){if(e.key==='Enter')masuk()});
+$('buat').onclick=function(){var l=$('label').value.trim(),m=$('buatMsg');m.textContent='';if(l.length<2){m.textContent='Isi nama sapaan dulu.';return}
+$('buat').disabled=true;api({aksi:'buat',label:l,catatan:$('catatan').value.trim()}).then(function(r){$('buat').disabled=false;if(!r.ok){m.textContent=(r.j&&r.j.error)||'Gagal.';return}
+var k=r.j.kode;$('hasilLink').textContent=linkFor(k);$('hasil').hidden=false;$('label').value='';$('catatan').value='';
+$('salinLink').onclick=function(){copy(linkFor(k),$('salinLink'))};$('salinPesan').onclick=function(){copy(pesan(l,k),$('salinPesan'))};muat()}).catch(function(){$('buat').disabled=false;m.textContent='Gagal terhubung.'})};
+$('keluar').onclick=function(){K='';try{sessionStorage.removeItem('ak')}catch(e){}location.reload()};
+if(K)masuk();
+})();
+</script>
+</body>
+</html>
