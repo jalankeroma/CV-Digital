@@ -460,16 +460,18 @@ var UK=(location.search.match(/[?&]u=([a-z0-9]{10})(?:&|$)/i)||[])[1];
 function el(t,css,x){var e=document.createElement(t);if(css)e.style.cssText=css;if(x!=null)e.textContent=x;return e}
 var SANS="font-family:Inter,system-ui,sans-serif;",HEAD="font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;",MONO="font-family:'IBM Plex Mono',monospace;";
 var undang=null;
-function bannerSet(nama,used){if(undang)undang.remove();
-undang=el('div','position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:1000; width:calc(100% - 24px); max-width:580px; background:#2A241C; color:#F3EBDD; border-radius:12px; padding:14px 16px; display:flex; gap:12px; align-items:center; box-shadow:0 18px 36px rgba(30,15,5,.35); flex-wrap:wrap; '+SANS);
+var pil=null;
+function pilSet(nama){if(pil)pil.remove();pil=el('button','position:fixed; right:12px; bottom:16px; z-index:1000; min-height:44px; padding:0 18px; border-radius:999px; border:0; background:#2A241C; color:#F3EBDD; font-weight:600; font-size:14.5px; cursor:pointer; box-shadow:0 12px 26px rgba(30,15,5,.35); '+SANS,'Tulis testimoni');pil.type='button';pil.addEventListener('click',function(){pil.remove();pil=null;bannerSet(nama,false)});document.body.appendChild(pil)}
+function bannerSet(nama,used){if(pil){pil.remove();pil=null}if(undang)undang.remove();
+undang=el('div','position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:1000; width:calc(100% - 24px); max-width:580px; background:#2A241C; color:#F3EBDD; border-radius:12px; padding:14px 16px; display:flex; gap:10px 12px; align-items:center; box-shadow:0 18px 36px rgba(30,15,5,.35); flex-wrap:wrap; '+SANS);
 undang.setAttribute('role','region');undang.setAttribute('aria-label','Undangan testimoni');
-var tx1=el('div','flex:1 1 220px; min-width:0; font-size:14.5px; line-height:1.45');
+var tx1=el('div','flex:1 1 100%; min-width:0; font-size:14.5px; line-height:1.45; padding-right:34px');
 if(used){tx1.appendChild(el('div','font-weight:600','Terima kasih, testimoni Anda sudah diterima.'))}
 else{var l1=el('div','font-weight:600; '+HEAD);l1.appendChild(el('span',null,'Halo,'));l1.appendChild(document.createTextNode(' '));l1.appendChild(el('b',null,nama));tx1.appendChild(l1);
 tx1.appendChild(el('div','opacity:.85','Andrew mengundang Anda menulis testimoni singkat tentang dirinya.'))}
 undang.appendChild(tx1);
-if(!used){var go=el('button','flex:none; min-height:44px; padding:0 16px; border-radius:999px; border:0; background:#F3EBDD; color:#2A241C; font:inherit; font-weight:600; cursor:pointer',(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Ketuk di sini untuk isi':'Klik di sini untuk isi'));go.type='button';go.addEventListener('click',function(){openTes(nama,go)});undang.appendChild(go)}
-var x=el('button','flex:none; width:44px; height:44px; border:0; background:transparent; color:#F3EBDD; font-size:22px; line-height:1; cursor:pointer','×');x.type='button';x.setAttribute('aria-label','Tutup');x.addEventListener('click',function(){undang.remove()});undang.appendChild(x);
+if(!used){var go=el('button','flex:1 1 100%; min-height:44px; padding:0 16px; border-radius:999px; border:0; background:#F3EBDD; color:#2A241C; font:inherit; font-weight:600; cursor:pointer',(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Ketuk di sini untuk isi':'Klik di sini untuk isi'));go.type='button';go.addEventListener('click',function(){openTes(nama,go)});undang.appendChild(go)}
+var x=el('button','position:absolute; top:2px; right:2px; width:44px; height:44px; border:0; background:transparent; color:#F3EBDD; font-size:22px; line-height:1; cursor:pointer','×');x.type='button';x.setAttribute('aria-label','Tutup');x.addEventListener('click',function(){undang.remove();undang=null;if(!used)pilSet(nama)});undang.appendChild(x);
 document.body.appendChild(undang)}
 function lab(t,f){var l=el('label','display:block; margin:14px 0 5px; '+MONO+' font-size:11.5px; font-weight:600; letter-spacing:.04em; color:#4A3F2E',t);l.htmlFor=f;return l}
 var FLD='width:100%; min-height:44px; padding:10px 12px; border:1.5px solid #2A241C; border-radius:8px; background:#fff; color:#2A241C; font:inherit; font-size:15px; box-sizing:border-box;';
