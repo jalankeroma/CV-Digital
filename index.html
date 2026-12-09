@@ -95,13 +95,13 @@ button,textarea,input{font-family:inherit}
 
 @media (max-width:760px){.hdr>div:first-child{flex-direction:column;align-items:flex-start !important;flex-basis:100% !important}.hdr>div:last-child{width:100% !important;flex:1 1 100% !important}.tab{width:100% !important;max-width:440px}.blk{grid-column:span 6}.hdr{padding:20px 16px !important}.hdr h1{font-size:44px !important}}
 
-.pr{position:absolute; left:50%; bottom:6px; width:240px; margin-left:-120px; padding:12px 14px 6px; background:#FFFFFF; color:#2A241C; font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.4; animation:pr 16s infinite backwards; animation-delay:calc(var(--i) * 4s); z-index:1; box-shadow:0 0 0 1px rgba(0,0,0,0.04)}
+.pr{position:absolute; left:50%; bottom:6px; width:240px; margin-left:-120px; padding:12px 14px 6px; background:#FFFFFF; color:#2A241C; font-family:'IBM Plex Mono',monospace; font-size:11px; line-height:1.4; transform:translateY(100%); will-change:transform; z-index:1; box-shadow:0 0 0 1px rgba(0,0,0,0.04)}
+.pr0{transform:none}
 .pr .dl{border-top:1px dashed #9A8B70; margin:6px 0}
 .pr .rw{display:flex; justify-content:space-between}
 .pr .tear{position:absolute; left:0; right:0; bottom:-8px; height:8px; background:linear-gradient(135deg,#FFFFFF 50%,transparent 50%) 0 0/10px 8px, linear-gradient(225deg,#FFFFFF 50%,transparent 50%) 0 0/10px 8px}
 @keyframes pr{0%{transform:translateY(100%);animation-timing-function:steps(16,end)}10%{transform:none}22%{transform:none;animation-timing-function:ease-in}28%,100%{transform:translateY(-115%)}}
-.pos:hover .pr{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.pr{animation:none;transform:none}.pr:not(.pr0){display:none}}
+@media (prefers-reduced-motion:reduce){.pr{transform:none}.pr:not(.pr0){display:none}}
 @media (max-width:760px){.pos{width:100% !important;max-width:440px}}
 
 @media (max-width:760px){
@@ -551,4 +551,16 @@ var b=document.getElementById('langBtn');if(b)b.addEventListener('click',functio
 var q=(location.search.match(/[?&]lang=(en|id)/)||[])[1],s=null;try{s=localStorage.getItem('lang')}catch(e){}
 var init=q||s||'id';if(init==='en')setLang('en');else{setLang('id')}
 })();
+(function(){var rs=document.querySelectorAll('.pr');var pos=document.querySelector('.pos');if(!rs.length||!pos)return;
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var hov=false;pos.addEventListener('mouseenter',function(){hov=true});pos.addEventListener('mouseleave',function(){hov=false});
+function stepf(x,n){return Math.floor(x*n)/n}
+function pct(f){if(f<0.10)return 100-100*stepf(f/0.10,16);if(f<0.22)return 0;if(f<0.28){var k=(f-0.22)/0.06;return -115*(k*k*k*0.6+k*0.4)}return -115}
+var vt=0,last=null;
+function frame(now){if(last===null)last=now;var dt=Math.min(now-last,100);last=now;if(!hov)vt+=dt;
+for(var i=0;i<rs.length;i++){var l=vt-i*4000,y=l<0?100:pct((l%16000)/16000);rs[i].style.transform='translateY('+y+'%)'}
+requestAnimationFrame(frame)}
+for(var j=1;j<rs.length;j++)rs[j].style.transform='translateY(100%)';
+rs[0].style.transform='translateY(100%)';requestAnimationFrame(frame)})();
+
 </script></body></html>
