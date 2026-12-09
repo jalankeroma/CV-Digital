@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2F76D6;outline-offse
       <div class="msg" id="buatMsg" role="status"></div>
       <div id="hasil" hidden>
         <div class="link" id="hasilLink"></div>
-        <div class="acts"><button class="sec" id="salinLink" type="button">Salin link</button><button class="sec" id="salinPesan" type="button">Salin pesan undangan</button></div>
+        <div class="acts"><button class="sec" id="salinLink" type="button">Salin link</button><button class="sec" id="salinPesan" type="button">Salin pesan formal</button><button class="sec" id="salinPesan2" type="button">Salin pesan santai</button></div>
       </div>
     </div>
 
@@ -75,7 +75,8 @@ var K='';try{K=sessionStorage.getItem('ak')||''}catch(e){}
 var $=function(i){return document.getElementById(i)};
 function api(body){return fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return {ok:r.ok,s:r.status,j:j}})})}
 function linkFor(k){return location.origin+'/?u='+k}
-function pesan(label,k){return 'Halo '+label+', saya sedang menyiapkan portofolio online dan ingin sekali ada kata-kata dari orang yang pernah bekerja bersama saya. Boleh minta waktu 2 sampai 3 menit untuk menulis testimoni singkat (maksimal 500 karakter)? Link ini khusus untuk Anda: '+linkFor(k)+'\n\nSambil di sana, silakan juga lihat portofolionya. Terima kasih banyak!\n\nAndrew'}
+function waktu(){var h=new Date().getHours();return h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}
+function pesan(label,k,santai){var L=linkFor(k);if(santai)return 'Halo '+label+', lagi nyiapin CV digital nih dan pengen banget ada kata-kata dari orang yang pernah kerja bareng. Boleh minta 2-3 menit buat nulis testimoni singkat (maksimal 500 karakter)? Link ini khusus buat kamu: '+L+'\n\nSambil di sana, boleh juga intip CV digitalnya. Makasih banyak ya!\n\nAndrew';return 'Selamat '+waktu()+' '+label+', saya sedang menyiapkan CV digital dan ingin sekali ada kata-kata dari orang yang pernah bekerja bersama saya. Boleh minta waktu 2 sampai 3 menit untuk menulis testimoni singkat (maksimal 500 karakter)? Link ini khusus untuk Anda: '+L+'\n\nSambil di sana, silakan juga lihat CV digitalnya. Terima kasih banyak!\n\nAndrew'}
 function copy(t,btn){var o=btn.textContent;try{navigator.clipboard.writeText(t)}catch(e){}btn.textContent='Tersalin';setTimeout(function(){btn.textContent=o},1500)}
 var STAT={open:['Menunggu diisi',''],used:['Terkirim','pending'],revoked:['Dicabut','revoked']};
 function badge(it){var t=it.tes;if(t){var m={pending:['Menunggu persetujuan','pending'],approved:['Tayang','approved'],rejected:['Ditolak','rejected']}[t.status]||['','']; return m}return STAT[it.status]||['','']}
@@ -87,9 +88,9 @@ if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan));ro
 var a=mk('div','acts');var s=mk('button','ok','Setujui'),n=mk('button','no','Tolak');
 s.disabled=it.tes.status==='approved';n.disabled=it.tes.status==='rejected';
 s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',it.kode)};a.appendChild(s);a.appendChild(n);row.appendChild(a)}
-else if(it.status==='open'){var a2=mk('div','acts');var c=mk('button','sec','Salin link'),p=mk('button','sec','Salin pesan'),x=mk('button','no','Cabut');
-c.onclick=function(){copy(linkFor(it.kode),c)};p.onclick=function(){copy(pesan(it.label,it.kode),p)};x.onclick=function(){if(confirm('Cabut undangan untuk '+it.label+'?'))aksi('cabut',it.kode)};
-a2.appendChild(c);a2.appendChild(p);a2.appendChild(x);row.appendChild(a2)}
+else if(it.status==='open'){var a2=mk('div','acts');var c=mk('button','sec','Salin link'),p=mk('button','sec','Pesan formal'),p2=mk('button','sec','Pesan santai'),x=mk('button','no','Cabut');
+c.onclick=function(){copy(linkFor(it.kode),c)};p.onclick=function(){copy(pesan(it.label,it.kode),p)};p2.onclick=function(){copy(pesan(it.label,it.kode,1),p2)};x.onclick=function(){if(confirm('Cabut undangan untuk '+it.label+'?'))aksi('cabut',it.kode)};
+a2.appendChild(c);a2.appendChild(p);a2.appendChild(p2);a2.appendChild(x);row.appendChild(a2)}
 d.appendChild(row)})}
 function muat(){return api({aksi:'list'}).then(function(r){if(r.ok){draw(r.j.items||[])}else{$('daftar').textContent=(r.j&&r.j.error)||'Gagal memuat.'}})}
 function aksi(a,k){api({aksi:a,kode:k}).then(function(r){if(!r.ok)alert((r.j&&r.j.error)||'Gagal.');muat()})}
@@ -100,7 +101,7 @@ $('masuk').onclick=masuk;$('key').addEventListener('keydown',function(e){if(e.ke
 $('buat').onclick=function(){var l=$('label').value.trim(),m=$('buatMsg');m.textContent='';if(l.length<2){m.textContent='Isi nama sapaan dulu.';return}
 $('buat').disabled=true;api({aksi:'buat',label:l,catatan:$('catatan').value.trim()}).then(function(r){$('buat').disabled=false;if(!r.ok){m.textContent=(r.j&&r.j.error)||'Gagal.';return}
 var k=r.j.kode;$('hasilLink').textContent=linkFor(k);$('hasil').hidden=false;$('label').value='';$('catatan').value='';
-$('salinLink').onclick=function(){copy(linkFor(k),$('salinLink'))};$('salinPesan').onclick=function(){copy(pesan(l,k),$('salinPesan'))};muat()}).catch(function(){$('buat').disabled=false;m.textContent='Gagal terhubung.'})};
+$('salinLink').onclick=function(){copy(linkFor(k),$('salinLink'))};$('salinPesan').onclick=function(){copy(pesan(l,k),$('salinPesan'))};$('salinPesan2').onclick=function(){copy(pesan(l,k,1),$('salinPesan2'))};muat()}).catch(function(){$('buat').disabled=false;m.textContent='Gagal terhubung.'})};
 $('keluar').onclick=function(){K='';try{sessionStorage.removeItem('ak')}catch(e){}location.reload()};
 if(K)masuk();
 })();
