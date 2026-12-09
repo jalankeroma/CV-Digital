@@ -82,16 +82,16 @@ var STAT={open:['Menunggu diisi',''],used:['Terkirim','pending'],revoked:['Dicab
 function badge(it){var t=it.tes;if(t){var m={pending:['Menunggu persetujuan','pending'],approved:['Tayang','approved'],rejected:['Ditolak','rejected']}[t.status]||['','']; return m}return STAT[it.status]||['','']}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function draw(items){var d=$('daftar');d.innerHTML='';if(!items.length){d.appendChild(mk('div','empty','Belum ada undangan. Buat yang pertama di atas.'));return}
-items.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);
+items.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);var hp=mk('button','no','Hapus');hp.onclick=function(){if(confirm('Hapus permanen undangan '+it.label+(it.tes?' beserta testimoninya':'')+'? Tidak bisa dikembalikan.'))aksi('hapus',it.kode)};
 var nw=mk('span','');nw.appendChild(mk('span','nm',it.label));if(it.catatan)nw.appendChild(mk('span','who','  ·  '+it.catatan));h.appendChild(nw);h.appendChild(mk('span','badge b-'+b[1],b[0]));row.appendChild(h);
 if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan+(it.tes.perusahaan?', '+it.tes.perusahaan:'')));row.appendChild(mk('div','quote',it.tes.isi));
 var a=mk('div','acts');var s=mk('button','ok','Setujui'),n=mk('button','no','Tolak');
 s.disabled=it.tes.status==='approved';n.disabled=it.tes.status==='rejected';
-s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',it.kode)};a.appendChild(s);a.appendChild(n);row.appendChild(a)}
+s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',it.kode)};a.appendChild(s);a.appendChild(n);a.appendChild(hp);row.appendChild(a)}
 else if(it.status==='open'){var a2=mk('div','acts');var c=mk('button','sec','Salin link'),p=mk('button','sec','Pesan formal'),p2=mk('button','sec','Pesan santai'),x=mk('button','no','Cabut');
 c.onclick=function(){copy(linkFor(it.kode),c)};p.onclick=function(){copy(pesan(it.label,it.kode),p)};p2.onclick=function(){copy(pesan(it.label,it.kode,1),p2)};x.onclick=function(){if(confirm('Cabut undangan untuk '+it.label+'?'))aksi('cabut',it.kode)};
-a2.appendChild(c);a2.appendChild(p);a2.appendChild(p2);a2.appendChild(x);row.appendChild(a2)}
-var dz=mk('div','acts');var hp=mk('button','no','Hapus');hp.onclick=function(){if(confirm('Hapus permanen undangan '+it.label+(it.tes?' beserta testimoninya':'')+'? Tidak bisa dikembalikan.'))aksi('hapus',it.kode)};dz.appendChild(hp);row.appendChild(dz);
+a2.appendChild(c);a2.appendChild(p);a2.appendChild(p2);a2.appendChild(x);a2.appendChild(hp);row.appendChild(a2)}
+else{var a3=mk('div','acts');a3.appendChild(hp);row.appendChild(a3)}
 d.appendChild(row)})}
 function muat(){return api({aksi:'list'}).then(function(r){if(r.ok){draw(r.j.items||[])}else{$('daftar').textContent=(r.j&&r.j.error)||'Gagal memuat.'}})}
 function aksi(a,k){api({aksi:a,kode:k}).then(function(r){if(!r.ok)alert((r.j&&r.j.error)||'Gagal.');muat()})}
