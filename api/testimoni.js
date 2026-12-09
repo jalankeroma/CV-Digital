@@ -13,7 +13,7 @@ module.exports = async function handler(req, res) {
     raw.forEach(v => {
       let t = null;
       try { t = v ? JSON.parse(v) : null; } catch (e) { t = null; }
-      if (t && t.status === 'approved') items.push({ nama: t.nama, rel: t.jabatan, t: t.isi, ts: t.ts });
+      if (t && t.status === 'approved') items.push({ nama: t.nama, rel: t.perusahaan ? t.jabatan + ', ' + t.perusahaan : t.jabatan, t: t.isi, ts: t.ts });
     });
     items.sort((a, b) => a.ts - b.ts);
     return res.status(200).json({ items: items.map(i => ({ nama: i.nama, rel: i.rel, t: i.t })) });

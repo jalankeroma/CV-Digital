@@ -32,10 +32,12 @@ module.exports = async function handler(req, res) {
     const kode = kv.clean(b.u, 20).toLowerCase();
     const nama = kv.clean(b.nama, 80);
     const jabatan = kv.clean(b.jabatan, 120);
+    const perusahaan = kv.clean(b.perusahaan, 120);
     const isi = kv.clean(b.isi, 500);
     if (!RE_KODE.test(kode)) return res.status(404).json({ error: 'Undangan tidak ditemukan.' });
     if (nama.length < 2) return res.status(400).json({ error: 'Isi nama Anda.' });
     if (jabatan.length < 2) return res.status(400).json({ error: 'Isi jabatan atau hubungan kerja dengan Andrew.' });
+    if (perusahaan.length < 2) return res.status(400).json({ error: 'Isi nama perusahaan.' });
     if (isi.length < 20) return res.status(400).json({ error: 'Testimoni terlalu pendek (minimal 20 karakter).' });
     if (b.setuju !== true) return res.status(400).json({ error: 'Centang persetujuan tampil di situs.' });
 
@@ -44,14 +46,14 @@ module.exports = async function handler(req, res) {
     if (inv.status === 'used') return res.status(409).json({ error: 'Undangan ini sudah dipakai.' });
 
     // SET ... NX: hanya satu kiriman yang bisa menang untuk satu kode.
-    const claimed = await kv.cmd(['SET', 'tes:' + kode, JSON.stringify({ nama, jabatan, isi, status: 'pending', ts: Date.now() }), 'NX']);
+    const claimed = await kv.cmd(['SET', 'tes:' + kode, JSON.stringify({ nama, jabatan, perusahaan, isi, status: 'pending', ts: Date.now() }), 'NX']);
     if (claimed !== 'OK') return res.status(409).json({ error: 'Undangan ini sudah dipakai.' });
     await kv.setJson('inv:' + kode, Object.assign({}, inv, { status: 'used' }));
 
     const host = req.headers['x-forwarded-host'] || req.headers.host || '';
     await kv.email(
       'Testimoni baru menunggu persetujuan',
-      'Dari: ' + nama + ' (' + jabatan + ')\nUndangan: ' + inv.label + '\n\n' + isi + '\n\nSetujui atau tolak di: https://' + host + '/admin'
+      'Dari: ' + nama + ' (' + jabatan + ', ' + perusahaan + ')\nUndangan: ' + inv.label + '\n\n' + isi + '\n\nSetujui atau tolak di: https://' + host + '/admin'
     );
     return res.status(200).json({ ok: true });
   } catch (e) {

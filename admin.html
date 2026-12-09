@@ -84,7 +84,7 @@ function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function draw(items){var d=$('daftar');d.innerHTML='';if(!items.length){d.appendChild(mk('div','empty','Belum ada undangan. Buat yang pertama di atas.'));return}
 items.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);
 var nw=mk('span','');nw.appendChild(mk('span','nm',it.label));if(it.catatan)nw.appendChild(mk('span','who','  ·  '+it.catatan));h.appendChild(nw);h.appendChild(mk('span','badge b-'+b[1],b[0]));row.appendChild(h);
-if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan));row.appendChild(mk('div','quote',it.tes.isi));
+if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan+(it.tes.perusahaan?', '+it.tes.perusahaan:'')));row.appendChild(mk('div','quote',it.tes.isi));
 var a=mk('div','acts');var s=mk('button','ok','Setujui'),n=mk('button','no','Tolak');
 s.disabled=it.tes.status==='approved';n.disabled=it.tes.status==='rejected';
 s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',it.kode)};a.appendChild(s);a.appendChild(n);row.appendChild(a)}
