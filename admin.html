@@ -91,6 +91,7 @@ s.onclick=function(){aksi('setuju',it.kode)};n.onclick=function(){aksi('tolak',i
 else if(it.status==='open'){var a2=mk('div','acts');var c=mk('button','sec','Salin link'),p=mk('button','sec','Pesan formal'),p2=mk('button','sec','Pesan santai'),x=mk('button','no','Cabut');
 c.onclick=function(){copy(linkFor(it.kode),c)};p.onclick=function(){copy(pesan(it.label,it.kode),p)};p2.onclick=function(){copy(pesan(it.label,it.kode,1),p2)};x.onclick=function(){if(confirm('Cabut undangan untuk '+it.label+'?'))aksi('cabut',it.kode)};
 a2.appendChild(c);a2.appendChild(p);a2.appendChild(p2);a2.appendChild(x);row.appendChild(a2)}
+var dz=mk('div','acts');var hp=mk('button','no','Hapus');hp.onclick=function(){if(confirm('Hapus permanen undangan '+it.label+(it.tes?' beserta testimoninya':'')+'? Tidak bisa dikembalikan.'))aksi('hapus',it.kode)};dz.appendChild(hp);row.appendChild(dz);
 d.appendChild(row)})}
 function muat(){return api({aksi:'list'}).then(function(r){if(r.ok){draw(r.j.items||[])}else{$('daftar').textContent=(r.j&&r.j.error)||'Gagal memuat.'}})}
 function aksi(a,k){api({aksi:a,kode:k}).then(function(r){if(!r.ok)alert((r.j&&r.j.error)||'Gagal.');muat()})}

@@ -1,4 +1,4 @@
-// Halaman privat pemilik situs: buat undangan, lihat kiriman, setujui atau tolak.
+// Halaman privat pemilik situs: buat undangan, lihat kiriman, setujui, tolak, cabut atau hapus.
 // Dilindungi ADMIN_KEY (variabel lingkungan Vercel), dikirim lewat header x-admin-key.
 const kv = require('./_kv');
 
@@ -65,6 +65,12 @@ module.exports = async function handler(req, res) {
       if (inv.status === 'used') return res.status(409).json({ error: 'Undangan sudah dipakai.' });
       inv.status = 'revoked';
       await kv.setJson('inv:' + kode, inv);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (act === 'hapus') {
+      await kv.cmd(['DEL', 'inv:' + kode, 'tes:' + kode]);
+      await kv.cmd(['SREM', 'invs', kode]);
       return res.status(200).json({ ok: true });
     }
 
