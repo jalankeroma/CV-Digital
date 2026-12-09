@@ -35,7 +35,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #2F76D6;outline-offse
 .quote{margin:10px 0 0;padding:12px 14px;background:#F8F3E6;border-radius:6px;white-space:pre-wrap}
 .who{font-size:13.5px;color:#6B5E4B;margin-top:6px}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.empty{color:#6B5E4B}
+.empty{color:#6B5E4B;padding:8px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding:0 0 12px;border-bottom:1.5px solid #E6DCC4}
+.tab{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #CFC3A8;background:transparent;color:#2A241C;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.tab .n{font-family:'IBM Plex Mono',monospace;font-size:12px;min-width:22px;padding:1px 6px;border-radius:999px;background:#E6DCC4;text-align:center}
+.tab.on{background:#2A241C;border-color:#2A241C;color:#F3EBDD}
+.tab.on .n{background:#F3EBDD;color:#2A241C}
+.tab.alert:not(.on) .n{background:#F2D68A}
+.sec-note{color:#6B5E4B;font-size:13.5px;margin:6px 0 0}
+.item{padding:16px 0}
+.acts .sp{margin-left:auto}
+.nm small{font-weight:400;color:#6B5E4B;font-size:13.5px}
+.quote{font-size:14.5px}
+@media (max-width:520px){.acts .sp{margin-left:0}}
 </style>
 </head>
 <body>
@@ -63,6 +75,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #2F76D6;outline-offse
 
     <div class="card">
       <span class="lab">DAFTAR UNDANGAN</span>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div id="catn" class="sec-note"></div>
       <div id="daftar"></div>
     </div>
     <p><button class="sec" id="keluar" type="button">Keluar</button></p>
@@ -81,9 +95,17 @@ function copy(t,btn){var o=btn.textContent;try{navigator.clipboard.writeText(t)}
 var STAT={open:['Menunggu diisi',''],used:['Terkirim','pending'],revoked:['Dicabut','revoked']};
 function badge(it){var t=it.tes;if(t){var m={pending:['Menunggu persetujuan','pending'],approved:['Tayang','approved'],rejected:['Ditolak','rejected']}[t.status]||['','']; return m}return STAT[it.status]||['','']}
 function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function draw(items){var d=$('daftar');d.innerHTML='';if(!items.length){d.appendChild(mk('div','empty','Belum ada undangan. Buat yang pertama di atas.'));return}
-items.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);var hp=mk('button','no','Hapus');hp.onclick=function(){if(confirm('Hapus permanen undangan '+it.label+(it.tes?' beserta testimoninya':'')+'? Tidak bisa dikembalikan.'))aksi('hapus',it.kode)};
-var nw=mk('span','');nw.appendChild(mk('span','nm',it.label));if(it.catatan)nw.appendChild(mk('span','who','  ·  '+it.catatan));h.appendChild(nw);h.appendChild(mk('span','badge b-'+b[1],b[0]));row.appendChild(h);
+var TAB='',ALL=[];
+var TABS=[['tinjau','Perlu ditinjau','Testimoni yang sudah dikirim dan menunggu keputusan Anda.'],['isi','Menunggu diisi','Undangan yang sudah dibuat tapi belum diisi penerimanya.'],['tayang','Tayang','Testimoni yang sedang tampil di situs.'],['arsip','Arsip','Testimoni yang ditolak dan undangan yang dicabut.']];
+function cat(it){var t=it.tes;if(t)return t.status==='approved'?'tayang':t.status==='rejected'?'arsip':'tinjau';return it.status==='open'?'isi':it.status==='revoked'?'arsip':'tinjau'}
+function drawTabs(){var tb=$('tabs');tb.innerHTML='';var c={};ALL.forEach(function(it){var k=cat(it);c[k]=(c[k]||0)+1});
+if(!TAB||!TABS.some(function(t){return t[0]===TAB}))TAB=c.tinjau?'tinjau':(c.isi?'isi':(c.tayang?'tayang':'tinjau'));
+TABS.forEach(function(t){var b=mk('button','tab'+(TAB===t[0]?' on':'')+(t[0]==='tinjau'&&c.tinjau?' alert':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',TAB===t[0]?'true':'false');b.appendChild(document.createTextNode(t[1]));b.appendChild(mk('span','n',String(c[t[0]]||0)));b.onclick=function(){TAB=t[0];draw(ALL)};tb.appendChild(b)})}
+function draw(items){ALL=items;drawTabs();var d=$('daftar');d.innerHTML='';var cur=TABS.filter(function(t){return t[0]===TAB})[0];$('catn').textContent=cur?cur[2]:'';
+if(!items.length){d.appendChild(mk('div','empty','Belum ada undangan. Buat yang pertama di atas.'));return}
+var list=items.filter(function(it){return cat(it)===TAB});if(!list.length){d.appendChild(mk('div','empty','Tidak ada di bagian ini.'));return}
+list.forEach(function(it){var row=mk('div','item'),h=mk('div','head'),b=badge(it);var hp=mk('button','no sp','Hapus');hp.onclick=function(){if(confirm('Hapus permanen undangan '+it.label+(it.tes?' beserta testimoninya':'')+'? Tidak bisa dikembalikan.'))aksi('hapus',it.kode)};
+var nw=mk('span','nm',it.label);if(it.catatan)nw.appendChild(mk('small','','  ·  '+it.catatan));h.appendChild(nw);h.appendChild(mk('span','badge b-'+b[1],b[0]));row.appendChild(h);
 if(it.tes){row.appendChild(mk('div','who',it.tes.nama+' · '+it.tes.jabatan+(it.tes.perusahaan?', '+it.tes.perusahaan:'')));row.appendChild(mk('div','quote',it.tes.isi));
 var a=mk('div','acts');var s=mk('button','ok','Setujui'),n=mk('button','no','Tolak');
 s.disabled=it.tes.status==='approved';n.disabled=it.tes.status==='rejected';
